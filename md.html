@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#0D0E12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MD 뉴스 대시보드</title>
+<style>
+/* ============================================================
+   MD 뉴스 대시보드 — 모바일 퍼스트 다크테마 (독립형)
+   ============================================================ */
+:root {
+  --bg:  #0D0E12; --bg2: #131722; --bg3: #1B1F2D; --bg4: #222840;
+  --bd:  #252D40; --bd2: #1E2738;
+  --t1:  #FFFFFF; --t2:  #E8ECF5; --t3:  #8892AA; --t4:  #5A6377;
+  --blue:#3182F6; --blue2:#4A9EFF; --green:#26C270; --red:#F04452; --yellow:#FFB020;
+  --cp: #FF6B35; --cpr: #9B59B6; --cc: #2980B9; --ch: #27AE60; --chc: #F39C12;
+  --r1:8px; --r2:12px; --r3:16px; --r4:20px;
+  --bnav:60px; --safe: env(safe-area-inset-bottom, 0px);
+  --ease: cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0 }
+html { font-size:14px; -webkit-text-size-adjust:100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', '맑은 고딕', Arial, sans-serif;
+  background: var(--bg); color: var(--t2); line-height:1.6;
+  overscroll-behavior:none; -webkit-tap-highlight-color:transparent;
+}
+button { font-family:inherit; cursor:pointer; }
+a { text-decoration:none; color:inherit; }
+input { font-family:inherit; }
+::-webkit-scrollbar { width:3px; height:3px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--bd); border-radius:3px; }
+
+/* ── SVG 아이콘 공통 ── */
+.ico { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ico svg { width:1em; height:1em; fill:currentColor; }
+
+/* ── 헤더 ── */
+.top-header {
+  position:sticky; top:0; z-index:80;
+  background:var(--bg2); border-bottom:1px solid var(--bd);
+  padding:0 16px;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.header-inner { display:flex; align-items:center; justify-content:space-between; height:50px; }
+.header-logo { display:flex; align-items:center; gap:9px; }
+.logo-icon {
+  width:32px; height:32px;
+  background:linear-gradient(135deg, var(--blue), #7B68EE);
+  border-radius:var(--r1); display:flex; align-items:center; justify-content:center;
+  font-size:16px; color:#fff; flex-shrink:0;
+  box-shadow:0 3px 10px rgba(49,130,246,.4);
+}
+.logo-text { display:flex; flex-direction:column; }
+.logo-main { font-size:15px; font-weight:700; color:var(--t1); letter-spacing:-.3px; line-height:1.2; }
+.logo-sub  { font-size:10px; color:var(--t4); }
+.header-right { display:flex; align-items:center; gap:8px; }
+.live-indicator {
+  display:flex; align-items:center; gap:5px;
+  background:rgba(38,194,112,.1); border:1px solid rgba(38,194,112,.3);
+  border-radius:20px; padding:4px 10px;
+  font-size:11px; font-weight:700; color:var(--green); letter-spacing:.4px;
+}
+.live-dot {
+  width:6px; height:6px; background:var(--green); border-radius:50%;
+  animation:pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.7)} }
+.icon-btn {
+  width:34px; height:34px; background:var(--bg3);
+  border:1px solid var(--bd); border-radius:var(--r1);
+  color:var(--t3); display:flex; align-items:center; justify-content:center; font-size:16px;
+  transition:all .2s;
+}
+.icon-btn:active { background:var(--bg4); color:var(--blue2); }
+.icon-btn.spinning svg { animation:spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.search-bar {
+  display:flex; align-items:center; gap:8px;
+  background:var(--bg3); border:1px solid var(--bd);
+  border-radius:var(--r2); padding:0 14px; height:40px;
+  margin-bottom:10px; transition:border-color .2s;
+}
+.search-bar:focus-within { border-color:var(--blue); }
+.search-bar .ico { color:var(--t4); font-size:14px; }
+.search-bar input {
+  flex:1; background:none; border:none; outline:none;
+  color:var(--t2); font-size:13px;
+}
+.search-bar input::placeholder { color:var(--t4); }
+.search-clear {
+  background:none; border:none; color:var(--t4);
+  font-size:16px; padding:4px; flex-shrink:0; display:none;
+}
+.header-meta {
+  display:flex; align-items:center; gap:6px;
+  font-size:11px; color:var(--t4); padding-bottom:10px; flex-wrap:wrap;
+}
+.meta-sep { color:var(--bd); }
+.update-time { color:var(--green); font-weight:600; }
+.header-meta strong { color:var(--t3); }
+
+/* ── 트렌드 배너 ── */
+.trend-banner {
+  height:38px; background:var(--bg2); border-bottom:1px solid var(--bd);
+  overflow:hidden; display:flex; align-items:center;
+}
+.trend-inner {
+  display:flex; align-items:center; gap:24px;
+  white-space:nowrap; padding:0 16px; width:max-content;
+  animation:scrollX 40s linear infinite;
+}
+.trend-inner:active { animation-play-state:paused; }
+@keyframes scrollX { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+.trend-item { display:inline-flex; align-items:center; gap:6px; font-size:12px; cursor:pointer; }
+.trend-dot  { width:5px; height:5px; border-radius:50%; flex-shrink:0; display:inline-block; }
+.trend-cat  { font-size:10px; font-weight:700; padding:1px 6px; border-radius:4px; }
+.trend-txt  { color:var(--t3); }
+.trend-sep  { color:var(--bd); font-size:14px; }
+
+/* ── 통계 카드 ── */
+.stats-section { padding:12px 0; border-bottom:1px solid var(--bd); }
+.stats-scroll {
+  display:flex; gap:10px; overflow-x:auto; padding:0 16px;
+  scrollbar-width:none; -webkit-overflow-scrolling:touch;
+}
+.stats-scroll::-webkit-scrollbar { display:none; }
+.stat-card {
+  flex-shrink:0; background:var(--bg3); border:1px solid var(--bd2);
+  border-radius:var(--r2); padding:10px 13px;
+  display:flex; align-items:center; gap:10px; cursor:pointer;
+  min-width:128px; position:relative; overflow:hidden;
+  transition:background .15s;
+}
+.stat-card:active { background:var(--bg4); }
+.stat-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  opacity:0; transition:opacity .2s;
+}
+.stat-card.act::before { opacity:1; }
+.stat-card.act { background:var(--bg4); }
+.stat-card[data-cs="all"]::before          { background:var(--blue); }
+.stat-card[data-cs="processed"]::before    { background:var(--cp); }
+.stat-card[data-cs="preference"]::before   { background:var(--cpr); }
+.stat-card[data-cs="cold"]::before         { background:var(--cc); }
+.stat-card[data-cs="household"]::before    { background:var(--ch); }
+.stat-card[data-cs="home-culture"]::before { background:var(--chc); }
+.sico {
+  width:34px; height:34px; border-radius:var(--r1);
+  display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;
+}
+.sico-all { background:rgba(49,130,246,.15);  color:var(--blue); }
+.sico-pro { background:rgba(255,107,53,.15);  color:var(--cp); }
+.sico-pre { background:rgba(155,89,182,.15);  color:var(--cpr); }
+.sico-col { background:rgba(41,128,185,.15);  color:var(--cc); }
+.sico-hou { background:rgba(39,174,96,.15);   color:var(--ch); }
+.sico-hoc { background:rgba(243,156,18,.15);  color:var(--chc); }
+.sinfo { display:flex; flex-direction:column; flex:1; min-width:0; }
+.snum  { font-size:20px; font-weight:700; color:var(--t1); line-height:1.2; }
+.slbl  { font-size:11px; color:var(--t4); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.stag  { font-size:10px; font-weight:600; padding:2px 7px; border-radius:10px; flex-shrink:0; align-self:flex-start; }
+.stag-pos { background:rgba(38,194,112,.15);  color:var(--green); }
+.stag-hot { background:rgba(240,68,82,.15);   color:var(--red); }
+.stag-neu { background:rgba(255,176,32,.15);  color:var(--yellow); }
+
+/* ── 카테고리 탭 ── */
+.cat-tabs-wrap {
+  background:var(--bg2); border-bottom:1px solid var(--bd);
+  position:sticky; top:0; z-index:70;
+}
+.cat-tabs {
+  display:flex; gap:2px; overflow-x:auto; padding:6px 12px;
+  scrollbar-width:none; -webkit-overflow-scrolling:touch;
+}
+.cat-tabs::-webkit-scrollbar { display:none; }
+.cat-tab {
+  flex-shrink:0; display:inline-flex; align-items:center; gap:5px;
+  padding:7px 14px; border:none; border-radius:var(--r2);
+  background:none; color:var(--t4); font-size:12px; font-weight:500;
+  white-space:nowrap; transition:all .18s var(--ease);
+}
+.cat-tab:active { background:var(--bg3); }
+.cat-tab.act { background:var(--blue); color:#fff; font-weight:700; }
+
+/* ── 툴바 ── */
+.toolbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 16px; border-bottom:1px solid var(--bd2); background:var(--bg);
+}
+.sort-grp { display:flex; gap:4px; }
+.sort-btn {
+  padding:4px 10px; background:none;
+  border:1px solid var(--bd); border-radius:6px;
+  color:var(--t4); font-size:11px; font-weight:500; transition:all .18s;
+}
+.sort-btn.act { background:rgba(49,130,246,.12); border-color:var(--blue); color:var(--blue2); }
+.rcnt { font-size:12px; color:var(--t4); }
+
+/* ── 뉴스 메인 ── */
+.news-main {
+  padding:10px 12px;
+  padding-bottom: calc(var(--bnav) + var(--safe) + 16px);
+  display:flex; flex-direction:column; gap:8px; min-height:60vh;
+}
+
+/* ── 뉴스 카드 ── */
+.ncard {
+  background:var(--bg3); border:1px solid var(--bd2);
+  border-radius:var(--r3); padding:14px 14px 12px 18px;
+  cursor:pointer; position:relative; overflow:hidden;
+  display:flex; gap:12px; align-items:flex-start;
+  transition:background .15s;
+  animation:fadeUp .25s var(--ease) both;
+  -webkit-tap-highlight-color:transparent;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+.ncard:active { background:var(--bg4); }
+.ncard::before {
+  content:''; position:absolute; top:0; left:0; width:3px; height:100%; border-radius:3px 0 0 3px;
+}
+.ncard.c-pro::before  { background:var(--cp); }
+.ncard.c-pre::before  { background:var(--cpr); }
+.ncard.c-col::before  { background:var(--cc); }
+.ncard.c-hou::before  { background:var(--ch); }
+.ncard.c-hoc::before  { background:var(--chc); }
+.nico {
+  width:36px; height:36px; border-radius:var(--r1);
+  display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;
+}
+.nbody { flex:1; min-width:0; }
+.ntop  { display:flex; align-items:center; gap:6px; margin-bottom:5px; flex-wrap:wrap; }
+.nbadge,.nimp { font-size:10px; font-weight:700; padding:2px 7px; border-radius:4px; }
+.bp  { background:rgba(255,107,53,.15);  color:var(--cp); }
+.bpr { background:rgba(155,89,182,.15);  color:var(--cpr); }
+.bc  { background:rgba(41,128,185,.15);  color:var(--cc); }
+.bh  { background:rgba(39,174,96,.15);   color:var(--ch); }
+.bhc { background:rgba(243,156,18,.15);  color:var(--chc); }
+.ball{ background:rgba(49,130,246,.15);  color:var(--blue); }
+.ihot  { background:rgba(240,68,82,.15);  color:var(--red); }
+.iimp  { background:rgba(255,176,32,.15); color:var(--yellow); }
+.inrm  { background:rgba(90,99,119,.15);  color:var(--t4); }
+.ntitle {
+  font-size:14px; font-weight:600; color:var(--t1); line-height:1.45;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  word-break:keep-all; margin-bottom:5px;
+}
+.nsmry {
+  font-size:12px; color:var(--t3); line-height:1.55;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  word-break:keep-all; margin-bottom:6px;
+}
+.nkp {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:11px; font-weight:600; padding:2px 8px;
+  border-radius:4px; border:1px solid; margin-bottom:6px;
+}
+.nfoot { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.ndate { font-size:11px; color:var(--t4); }
+.nsrc  { font-size:11px; color:var(--blue); font-weight:500; }
+.narr  { color:var(--t4); font-size:12px; align-self:center; flex-shrink:0; transition:transform .15s,color .15s; }
+.ncard:active .narr { color:var(--blue2); transform:translateX(2px); }
+mark.hl { background:rgba(49,130,246,.25); color:var(--blue2); border-radius:2px; padding:0 1px; }
+
+/* ── 빈 결과 ── */
+.no-res {
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; padding:60px 20px; color:var(--t4); text-align:center; gap:12px;
+}
+.no-res .big-ico { font-size:40px; opacity:.3; }
+.no-res h3 { font-size:15px; color:var(--t3); }
+.no-res p  { font-size:13px; }
+
+/* ── 바텀시트 ── */
+.sbkdrop {
+  position:fixed; inset:0; z-index:150;
+  background:rgba(0,0,0,.7); backdrop-filter:blur(4px);
+  opacity:0; pointer-events:none; transition:opacity .28s var(--ease);
+}
+.sbkdrop.open { opacity:1; pointer-events:all; }
+.bsheet {
+  position:fixed; left:0; right:0; bottom:0; z-index:160;
+  background:var(--bg3); border-radius:var(--r4) var(--r4) 0 0;
+  max-height:88vh; overflow-y:auto;
+  transform:translateY(100%); transition:transform .32s var(--ease);
+  overscroll-behavior:contain;
+  padding-bottom:calc(var(--bnav) + var(--safe));
+  box-shadow:0 -8px 40px rgba(0,0,0,.6);
+}
+.bsheet.open { transform:translateY(0); }
+.shdl { width:36px; height:4px; background:var(--bd); border-radius:2px; margin:12px auto 0; }
+.shhd { display:flex; align-items:center; justify-content:space-between; padding:14px 20px 0; }
+.shbdg { font-size:11px; font-weight:700; padding:4px 12px; border-radius:var(--r1); }
+.shcls {
+  width:30px; height:30px; background:var(--bg2); border:1px solid var(--bd);
+  border-radius:var(--r1); color:var(--t3);
+  display:flex; align-items:center; justify-content:center; font-size:14px;
+}
+.shcls:active { background:var(--red); color:#fff; border-color:var(--red); }
+.shbody { padding:16px 20px 20px; }
+.shtitle { font-size:17px; font-weight:700; color:var(--t1); line-height:1.45; margin-bottom:12px; word-break:keep-all; }
+.shmeta {
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  font-size:12px; color:var(--t4);
+  padding-bottom:14px; border-bottom:1px solid var(--bd2); margin-bottom:16px;
+}
+.shsrc { color:var(--blue); font-weight:600; }
+.shimp { font-size:11px; font-weight:700; padding:2px 8px; border-radius:4px; }
+.shkp {
+  border-left:3px solid; border-radius:0 var(--r1) var(--r1) 0;
+  padding:12px 14px; margin-bottom:16px; background:var(--bg2);
+}
+.kplbl { font-size:11px; font-weight:700; margin-bottom:5px; display:flex; align-items:center; gap:5px; }
+.kptxt { font-size:14px; font-weight:700; color:var(--t1); }
+.shsmry { font-size:13px; color:var(--t3); line-height:1.8; word-break:keep-all; margin-bottom:18px; }
+.shtags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:20px; }
+.shtag {
+  font-size:11px; padding:4px 12px;
+  background:var(--bg2); border:1px solid var(--bd);
+  border-radius:var(--r1); color:var(--t3); cursor:pointer;
+}
+.shtag:active { border-color:var(--blue); color:var(--blue2); }
+.shlink {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; padding:14px; background:var(--blue);
+  border-radius:var(--r2); color:#fff; font-size:14px; font-weight:700;
+  border:none;
+}
+.shlink:active { opacity:.85; }
+
+/* ── 하단 탭바 ── */
+.bnav {
+  position:fixed; bottom:0; left:0; right:0; z-index:100;
+  background:var(--bg2); border-top:1px solid var(--bd);
+  display:flex; height:var(--bnav);
+  padding-bottom:var(--safe);
+}
+.bnbtn {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:3px; background:none; border:none; color:var(--t4); font-size:10px; font-weight:500;
+  transition:color .18s; padding-bottom:2px;
+}
+.bnbtn .ico { font-size:20px; transition:transform .18s; }
+.bnbtn.act { color:var(--blue2); }
+.bnbtn.act .ico { transform:scale(1.1); }
+.bnbtn:active .ico { transform:scale(.9); }
+
+/* ── 토스트 ── */
+.toast {
+  position:fixed;
+  bottom:calc(var(--bnav) + var(--safe) + 12px);
+  left:50%; transform:translateX(-50%);
+  z-index:200; background:var(--bg3); border:1px solid var(--bd);
+  border-radius:var(--r2); padding:10px 20px;
+  display:flex; align-items:center; gap:8px; font-size:13px; color:var(--t2);
+  box-shadow:0 4px 20px rgba(0,0,0,.5); white-space:nowrap;
+  animation:tin .25s var(--ease) both;
+}
+.toast.ok { border-color:var(--green); }
+@keyframes tin  { from{opacity:0;transform:translateX(-50%) translateY(10px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+@keyframes tout { to{opacity:0;transform:translateX(-50%) translateY(10px)} }
+
+/* ── 데스크탑 중앙 정렬 ── */
+@media (min-width:520px) {
+  body { max-width:480px; margin:0 auto; border-left:1px solid var(--bd); border-right:1px solid var(--bd); }
+  .bnav,.top-header,.cat-tabs-wrap,.toolbar,.trend-banner,.stats-section {
+    max-width:480px; left:50%; transform:translateX(-50%); right:auto; width:480px;
+  }
+  .bsheet,.sbkdrop { max-width:480px; left:50%; transform:translateX(-50%) translateY(100%); right:auto; width:480px; }
+  .bsheet.open { transform:translateX(-50%) translateY(0); }
+  .sbkdrop { transform:translateX(-50%); opacity:0; }
+  .sbkdrop.open { opacity:1; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 헤더 ===== -->
+<header class="top-header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <div class="logo-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-main">MD뉴스</span>
+        <span class="logo-sub">2차상품 카테고리</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="live-indicator">
+        <span class="live-dot"></span>
+        <span>LIVE</span>
+      </div>
+      <button class="icon-btn" id="refreshBtn" title="새로고침">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="search-bar">
+    <span class="ico" style="color:var(--t4)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    </span>
+    <input type="text" id="searchInput" placeholder="뉴스 검색… (제목, 태그, 출처)" autocomplete="off">
+    <button class="search-clear" id="searchClear">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="header-meta">
+    <span id="pageDate"></span>
+    <span class="meta-sep">·</span>
+    <span>업데이트 <span id="lastUpdate" class="update-time">09:15</span></span>
+    <span class="meta-sep">·</span>
+    <span>총 <strong id="totalCount">25</strong>건</span>
+  </div>
+</header>
+
+<!-- ===== 트렌드 배너 ===== -->
+<div class="trend-banner">
+  <div style="overflow:hidden;width:100%">
+    <div class="trend-inner" id="trendItems"></div>
+  </div>
+</div>
+
+<!-- ===== 통계 카드 ===== -->
+<section class="stats-section">
+  <div class="stats-scroll">
+    <div class="stat-card act" data-cs="all">
+      <div class="sico sico-all">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 16h8v2H8zm0-4h8v2H8zm6-10H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>
+      </div>
+      <div class="sinfo"><span class="snum">25</span><span class="slbl">전체</span></div>
+      <span class="stag stag-pos">오늘</span>
+    </div>
+    <div class="stat-card" data-cs="processed">
+      <div class="sico sico-pro">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4v2l9.5 9 9.5-9V2zm0 18H4v2h16v-2zm0-8H4v2h16v-2z"/></svg>
+      </div>
+      <div class="sinfo"><span class="snum">5</span><span class="slbl">가공식품</span></div>
+      <span class="stag stag-hot">🔥인하</span>
+    </div>
+    <div class="stat-card" data-cs="preference">
+      <div class="sico sico-pre">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg>
+      </div>
+      <div class="sinfo"><span class="snum">5</span><span class="slbl">기호식품</span></div>
+      <span class="stag stag-neu">K-푸드</span>
+    </div>
+    <div class="stat-card" data-cs="cold">
+      <div class="sico sico-col">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 11h-4.17l3.24-3.24-1.41-1.42L15 11h-2V9l4.66-4.66-1.42-1.41L13 6.17V2h-2v4.17L7.76 2.93 6.34 4.34 11 9v2H9L4.34 6.34 2.93 7.76 6.17 11H2v2h4.17l-3.24 3.24 1.41 1.42L9 13h2v2l-4.66 4.66 1.42 1.41L11 17.83V22h2v-4.17l3.24 3.24 1.42-1.41L13 15v-2h2l4.66 4.66 1.41-1.42L17.83 13H22z"/></svg>
+      </div>
+      <div class="sinfo"><span class="snum">5</span><span class="slbl">저온식품</span></div>
+      <span class="stag stag-pos">HMR↑</span>
+    </div>
+    <div class="stat-card" data-cs="household">
+      <div class="sico sico-hou">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.21 9l-4.38-6.56c-.19-.28-.51-.42-.83-.42-.32 0-.64.14-.83.43L6.79 9H2c-.55 0-1 .45-1 1 0 .09.01.18.04.27l2.54 9.27c.23.84 1 1.46 1.92 1.46h13c.92 0 1.69-.62 1.93-1.46l2.54-9.27L22 10c0-.55-.45-1-1-1h-3.79zM9 9l3-4.4L15 9H9zm3 8c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+      </div>
+      <div class="sinfo"><span class="snum">5</span><span class="slbl">생활용품</span></div>
+      <span class="stag stag-neu">친환경</span>
+    </div>
+    <div class="stat-card" data-cs="home-culture">
+      <div class="sico sico-hoc">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      </div>
+      <div class="sinfo"><span class="snum">5</span><span class="slbl">가정문화</span></div>
+      <span class="stag stag-pos">성장↑</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 카테고리 탭 ===== -->
+<div class="cat-tabs-wrap" id="catTabsWrap">
+  <div class="cat-tabs" id="catTabs">
+    <button class="cat-tab act" data-tab="all">전체</button>
+    <button class="cat-tab" data-tab="processed">📦 가공식품</button>
+    <button class="cat-tab" data-tab="preference">☕ 기호식품</button>
+    <button class="cat-tab" data-tab="cold">❄️ 저온식품</button>
+    <button class="cat-tab" data-tab="household">🛒 생활용품</button>
+    <button class="cat-tab" data-tab="home-culture">🏠 가정문화</button>
+  </div>
+</div>
+
+<!-- ===== 툴바 ===== -->
+<div class="toolbar">
+  <div class="sort-grp">
+    <button class="sort-btn act" data-sort="latest">최신순</button>
+    <button class="sort-btn" data-sort="importance">중요도순</button>
+    <button class="sort-btn" data-sort="category">카테고리순</button>
+  </div>
+  <span class="rcnt" id="resultCount">25건</span>
+</div>
+
+<!-- ===== 뉴스 목록 ===== -->
+<main class="news-main" id="newsMain"></main>
+
+<!-- ===== 바텀시트 ===== -->
+<div class="sbkdrop" id="sbkdrop"></div>
+<div class="bsheet" id="bsheet">
+  <div class="shdl"></div>
+  <div class="shhd">
+    <span class="shbdg" id="shBdg"></span>
+    <button class="shcls" id="shCls" title="닫기">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="shbody">
+    <h2 class="shtitle" id="shTitle"></h2>
+    <div class="shmeta">
+      <span id="shDate"></span>
+      <span class="shsrc" id="shSrc"></span>
+      <span class="shimp" id="shImp"></span>
+    </div>
+    <div class="shkp" id="shKp"></div>
+    <p class="shsmry" id="shSmry"></p>
+    <div class="shtags" id="shTags"></div>
+    <a href="#" class="shlink" id="shLink" target="_blank" rel="noopener noreferrer">
+      🔗 원문 기사 보기
+    </a>
+  </div>
+</div>
+
+<!-- ===== 하단 탭바 ===== -->
+<nav class="bnav">
+  <button class="bnbtn act" data-nav="all">
+    <span class="ico">
+      <svg viewBox="0 0 24 24"><path d="M8 16h8v2H8zm0-4h8v2H8zm6-10H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>
+    </span>
+    <span>전체</span>
+  </button>
+  <button class="bnbtn" data-nav="today">
+    <span class="ico">
+      <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+    </span>
+    <span>오늘</span>
+  </button>
+  <button class="bnbtn" data-nav="important">
+    <span class="ico">
+      <svg viewBox="0 0 24 24"><path d="M13.5 0.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>
+    </span>
+    <span>HOT</span>
+  </button>
+  <button class="bnbtn" data-nav="week">
+    <span class="ico">
+      <svg viewBox="0 0 24 24"><path d="M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z"/></svg>
+    </span>
+    <span>이번주</span>
+  </button>
+  <button class="bnbtn" data-nav="search">
+    <span class="ico">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    </span>
+    <span>검색</span>
+  </button>
+</nav>
+
+<script>
+/* ============================================================
+   뉴스 데이터
+   ============================================================ */
+const NEWS = [
+  {id:1,cat:'processed',cn:'가공식품',title:'라면·식용유 가격 인하…가공식품 전반 인하 확산',
+   smry:'CJ제일제당·대상 등 식용유 6개 업체가 평균 3~6% 가격 인하를 결정했고, 농심·오뚜기 등 라면 4개 업체도 평균 4.6~14.6% 범위로 출고가를 낮추기로 했다. 밀가루 등 주요 원재료 가격 하락과 정부의 민생물가 안정 기조에 따른 결과로, 제과·빙과류까지 인하 흐름이 확산되고 있다.',
+   src:'연합뉴스',date:'2026.03.20',url:'https://www.yna.co.kr/view/MYH20260312020900038',
+   imp:'hot',tags:['라면','식용유','가격인하','물가안정','농심','오뚜기'],kp:'라면 최대 14.6% ↓ / 식용유 최대 6% ↓'},
+  {id:2,cat:'processed',cn:'가공식품',title:'가공식품 줄줄이 인하…제과·빵·빙과까지 물가 안정 확산',
+   smry:'정부의 민생물가 안정 기조에 맞춰 가공식품 전반으로 가격 인하 흐름이 확산되고 있다. 식용유와 라면에 이어 제과류 3개사가 10종을 평균 2.9~5.5% 인하하며 양산빵·빙과류까지 출고가를 낮추는 추세다.',
+   src:'남도일보',date:'2026.03.20',url:'https://www.namdonews.com/news/articleView.html?idxno=904613',
+   imp:'hot',tags:['제과','빙과류','양산빵','가격인하','물가'],kp:'제과류 평균 2.9~5.5% ↓'},
+  {id:3,cat:'processed',cn:'가공식품',title:'정부 칼 빼들자 설탕·밀가루 인하…가공식품 가격 상승 둔화',
+   smry:'재정경제부는 가공식품 물가가 밀가루 가격 인하 등으로 지난달 2.1% 상승했다고 전했다. 공정위가 주요 식품업체 대상 원가 점검에 나선 이후 설탕·밀가루 등 기초 원재료의 가격 인하가 이어지고 있어 가공식품 가격 상승세가 둔화될 전망이다.',
+   src:'머니투데이',date:'2026.03.18',url:'https://www.mt.co.kr/economy/2026/03/06/2026030609175154249',
+   imp:'important',tags:['설탕','밀가루','물가','공정위','원재료'],kp:'가공식품 물가 2.1% 상승 → 둔화 예상'},
+  {id:4,cat:'processed',cn:'가공식품',title:'식품업계, 고환율에 글로벌 확장 시동…K-푸드 수출 전략 원년',
+   smry:'식품업계 수장들이 올해 공통적으로 실행력과 근본 경쟁력 강화를 강조하며 글로벌 시장 확장에 방점을 찍었다. 불확실성이 커질수록 내수 의존에서 탈피해 K-푸드 열풍을 활용한 수출 다각화가 핵심 전략으로 부상했다.',
+   src:'인더스트리뉴스',date:'2026.03.17',url:'https://www.industrynews.co.kr/news/articleView.html?idxno=76434',
+   imp:'important',tags:['K-푸드','글로벌','수출','환율','식품업계'],kp:'K-푸드 수출 전략 강화'},
+  {id:5,cat:'processed',cn:'가공식품',title:'1인 가구·고령화로 식품 시장 구조적 재편…소포장·간편식 주목',
+   smry:'2026년 한국 식품산업은 인구 구조 변화로 소포장·건강기능 제품 포트폴리오 변화가 진행 중이다. 1인 가구 증가와 고령화가 제품 다양화를 강제하고 있으며 유통업계도 관련 상품 비중을 빠르게 늘리고 있다.',
+   src:'씽크푸드',date:'2026.03.15',url:'https://www.thinkfood.co.kr/news/articleView.html?idxno=103742',
+   imp:'normal',tags:['1인가구','고령화','식품산업','트렌드','온라인유통'],kp:'소포장·간편·건강 제품 수요 확대'},
+
+  {id:6,cat:'preference',cn:'기호식품',title:'포화된 커피시장, 이제는 음료 아닌 스낵 전쟁',
+   smry:'음료를 넘어 스낵류를 강화하고 있는 커피 프랜차이즈. 저가 커피 브랜드가 난립하며 가격 경쟁이 심화되자, 차별화 전략으로 베이커리·간식 카테고리를 확장하는 추세가 두드러지고 있다.',
+   src:'MTN뉴스',date:'2026.03.20',url:'https://news.mtn.co.kr/news-detail/2026031816405476785',
+   imp:'hot',tags:['커피','스낵','프랜차이즈','저가커피','메뉴확장'],kp:'커피→스낵 카테고리 확장 트렌드'},
+  {id:7,cat:'preference',cn:'기호식품',title:'해외진출·스낵·팬덤…저가 커피 3사의 3색 생존 카드',
+   smry:'메가MGC커피는 해외 진출, 컴포즈커피는 스낵 강화, 빽다방은 팬덤 마케팅으로 각각 다른 생존 카드를 꺼내들며 차별화 경쟁에 나서고 있다. 저가커피 시장은 출혈 경쟁으로 레드오션화가 심화됐다.',
+   src:'다음뉴스',date:'2026.03.19',url:'https://v.daum.net/v/20260219111125891',
+   imp:'important',tags:['저가커피','메가커피','컴포즈커피','빽다방','생존전략'],kp:'저가커피 시장 레드오션화'},
+  {id:8,cat:'preference',cn:'기호식품',title:'오리온 꼬북칩, 프랑스 까르푸 1200개 전 매장 입점',
+   smry:'오리온의 꼬북칩이 프랑스 대형 유통업체 까르푸의 전국 1200여 개 모든 매장에 동시 입점했다. 한국 스낵 제품이 유럽 최대 유통망에 전면 진입한 사례로 K-스낵의 글로벌 경쟁력을 입증했다.',
+   src:'식품음료신문',date:'2026.03.18',url:'https://www.thinkfood.co.kr/news/articleView.html?idxno=103370',
+   imp:'hot',tags:['오리온','꼬북칩','까르푸','프랑스','K-스낵','글로벌'],kp:'유럽 최대 유통망 까르푸 전국 입점'},
+  {id:9,cat:'preference',cn:'기호식품',title:'FOODEX JAPAN 2026 개막…핵심 트렌드는 저당·고단백',
+   smry:'아시아 최대 규모 식품·음료 전시회 FOODEX JAPAN 2026이 도쿄 빅사이트에서 개막했다. 저당·고단백 기호식품 및 프리미엄 차 음료의 신제품들이 대거 선보이며 스위시 트렌드가 주목받았다.',
+   src:'푸드뉴스',date:'2026.03.16',url:'https://www.foodnews.co.kr/news/articleView.html?idxno=117598',
+   imp:'important',tags:['FOODEX','일본','음료트렌드','저당','고단백'],kp:'아시아 최대 식품전시회 트렌드 공개'},
+  {id:10,cat:'preference',cn:'기호식품',title:'일본 과자 시장, 1인·고령 가구 파고들며 4조 엔 돌파 전망',
+   smry:'1인 가구 증가와 고령화로 과자가 간편 식사 대용이자 자기만족형 기호식품으로 변화하고 있다. 유통 매장 매출이 전년 대비 성장세를 유지하며 시장 규모 4조 엔 돌파가 예상된다.',
+   src:'씽크푸드',date:'2026.03.14',url:'https://www.thinkfood.co.kr/news/articleView.html?idxno=104432',
+   imp:'normal',tags:['일본','과자시장','1인가구','고령화','스낵'],kp:'일본 과자 4조 엔 돌파 → K-스낵 기회'},
+
+  {id:11,cat:'cold',cn:'저온식품',title:'냉동이 식탁의 주연으로…기술이 바꾼 간편식 지형도',
+   smry:'간편식 신제품에서 냉동 비중이 2022년 52%에서 2024년 58%로 상승했다. 저당·고단백 기반 냉동 간편식이 건강 지향 소비자를 파고들며 냉동 HMR의 고급화가 가속화되고 있다.',
+   src:'푸드투데이',date:'2026.03.19',url:'https://www.foodtoday.or.kr/news/article.html?no=202270',
+   imp:'hot',tags:['냉동식품','HMR','간편식','고급화','청정원'],kp:'냉동 간편식 비중 58%로 확대'},
+  {id:12,cat:'cold',cn:'저온식품',title:'배달치킨 3만원 시대…HMR 냉동치킨 수요 급증',
+   smry:'치킨 한 마리 배달 가격이 3만원에 근접하면서 가격 부담을 느낀 소비자들이 냉동 간편식 치킨으로 이동하고 있다. 식품업계가 HMR 치킨 신제품을 속속 선보이며 냉동 치킨 카테고리 경쟁이 뜨거워지고 있다.',
+   src:'네이트뉴스',date:'2026.03.18',url:'https://news.nate.com/view/20260211n33246',
+   imp:'hot',tags:['HMR','냉동치킨','배달','간편식','가격'],kp:'배달비↑→냉동 HMR 치킨 수요 급증'},
+  {id:13,cat:'cold',cn:'저온식품',title:'정부 HACCP 강화…냉장·냉동 설비 시장 확대 기대',
+   smry:'식품의약품안전처가 2026년 식품안전관리지침 개정안을 마련해 온라인 유통 확대와 식중독 예방 기준을 강화했다. HACCP 의무 적용 확대로 냉장·냉동 설비 투자가 늘어나고 관련 시장이 성장할 것으로 전망된다.',
+   src:'기계설비신문',date:'2026.03.17',url:'https://www.kmecnews.co.kr/news/articleView.html?idxno=45046',
+   imp:'important',tags:['HACCP','식품안전','냉동설비','규제','식약처'],kp:'HACCP 강화→냉동설비 투자 확대'},
+  {id:14,cat:'cold',cn:'저온식품',title:'CJ대한통운, 美 콜드체인 서비스 확장…고객사 다변화 모색',
+   smry:'CJ대한통운이 미국 식품·유통 콘퍼런스에 참가해 냉동·냉장 물류 수요가 높은 식품 생산업체를 대상으로 콜드체인 서비스를 알리고 있다. 글로벌 한식 HMR 수출 증가로 콜드체인 물류 인프라 확충이 급선무로 떠올랐다.',
+   src:'더구루',date:'2026.03.16',url:'https://theguru.co.kr/news/article.html?no=96958',
+   imp:'normal',tags:['CJ대한통운','콜드체인','미국','물류','냉동'],kp:'글로벌 냉동물류 인프라 확충'},
+  {id:15,cat:'cold',cn:'저온식품',title:"즉석·냉동식품 고급화에 '보여주는 식품' 부상",
+   smry:'홀푸드마켓 8대 식품 트렌드 중 즉석·냉동식품 고급화가 주목받았다. 시각적으로 아름다운 보여주는 식품이 SNS 공유를 중심으로 급성장하며 프리미엄 냉동 제품군의 패키지 디자인 및 성분 차별화가 경쟁 포인트로 부상했다.',
+   src:'씽크푸드',date:'2026.03.14',url:'https://www.thinkfood.co.kr/news/articleView.html?idxno=104477',
+   imp:'normal',tags:['홀푸드마켓','냉동식품','고급화','SNS','트렌드'],kp:'프리미엄 냉동식품 디자인 차별화'},
+
+  {id:16,cat:'household',cn:'생활용품',title:'친환경 생활용품 시장, ESG 규제 강화 속 가속화 전망',
+   smry:'친환경 생활용품 시장이 ESG 규제 강화와 소비자 가치 소비 트렌드가 맞물리며 본격 가속화될 전망이다. 기업들은 리필형·대용량 제품 라인을 강화하는 방향으로 포트폴리오를 재편하고 있다.',
+   src:'데일리안',date:'2026.03.20',url:'https://www.dailyan.com/news/article.html?no=763019',
+   imp:'important',tags:['친환경','생활용품','ESG','리필','가치소비'],kp:'친환경 생활용품 시장 본격 성장'},
+  {id:17,cat:'household',cn:'생활용품',title:'고물가 속 생활용품 가성비 소비 확산, 다이소 초저가 경쟁 심화',
+   smry:'고환율·소비심리 위축 환경에서 생활용품 분야의 초저가 경쟁이 심화되고 있다. 대형마트와 편의점이 다이소발 초저가 경쟁에 뛰어들며 수익성 개선이 어려운 상황이 지속되고 있다.',
+   src:'한국경제',date:'2026.03.19',url:'https://magazine.hankyung.com/business/article/202512243997b',
+   imp:'important',tags:['다이소','가성비','초저가','PB','소비위축'],kp:'초저가 경쟁 심화→PB 수요 확대'},
+  {id:18,cat:'household',cn:'생활용품',title:'삶지 않아도 99% 살균·탈취 가능한 주방살균세제 신제품 출시',
+   smry:'고온 삶기 없이도 99% 살균과 탈취가 가능한 주방 살균 세제 신제품이 출시됐다. 비린내와 텀블러·도시락 냄새까지 제거해 위생 관심 소비자를 공략하고 있다.',
+   src:'네이트뉴스',date:'2026.03.17',url:'https://news.nate.com/view/20260219n08175',
+   imp:'normal',tags:['세제','살균','주방용품','신제품','위생'],kp:'99% 살균 세제 신제품 출시'},
+  {id:19,cat:'household',cn:'생활용품',title:'아성다이소, 2026 소비 키워드 담은 신제품 기획전 진행',
+   smry:'아성다이소가 2026년을 이끌 핵심 소비 키워드를 담은 제품 기획전을 선보였다. 미니 사이즈 세제, 섬유유연제, 소용량 화장품 등 1인 가구 및 여행 수요를 겨냥한 상품들이 인기를 끌고 있다.',
+   src:'더씬뉴스',date:'2026.03.16',url:'https://www.mhns.co.kr/news/articleView.html?idxno=734863',
+   imp:'hot',tags:['다이소','기획전','1인가구','소용량','가성비'],kp:'다이소 가성비 신제품 기획전 인기'},
+  {id:20,cat:'household',cn:'생활용품',title:'2026 유통시장 소비 트렌드 CONNECT…옴니채널·AI 연결이 핵심',
+   smry:"대한상공회의소가 '2026 유통시장 소비 트렌드' 보고서를 발간하며 유통의 본질은 CONNECT에 있다고 분석했다. 고객·매장·AI·경험 간의 연결을 강화하는 방향으로 유통 생태계가 재편되고 있다.",
+   src:'코참넷',date:'2026.03.14',url:'https://www.korcham.net/nCham/Service/Economy/appl/KcciReportDetail.asp',
+   imp:'normal',tags:['대한상의','유통트렌드','CONNECT','옴니채널','AI'],kp:'2026 유통 트렌드 키워드 CONNECT'},
+
+  {id:21,cat:'home-culture',cn:'가정문화용품',title:'꾸띠잔, 시카고 국제 가정용품 박람회(IHS 2026) 참가…북미 공략',
+   smry:'글로벌 키친웨어 브랜드 꾸띠잔이 미국 시카고 IHS 2026에 참가해 스테인리스·세라믹 소재 고급 주방용기 신제품을 선보이며 북미 유통망 확장에 나서고 있다.',
+   src:'e2news',date:'2026.03.19',url:'http://www.e2news.com/news/articleView.html?idxno=328575',
+   imp:'important',tags:['주방용품','IHS박람회','시카고','꾸띠잔','수출'],kp:'한국 주방용품 브랜드 북미 공략'},
+  {id:22,cat:'home-culture',cn:'가정문화용품',title:'세계 주방용품 시장, 2034년까지 연평균 7.02% 성장 전망',
+   smry:'세계 주방용품 시장은 2026~2034년 동안 CAGR 7.02%로 성장해 2034년까지 1376억 달러에 이를 것으로 예상된다. 소셜 미디어 영향력 확대와 홈쿡 트렌드, 스마트 주방 기기 수요 증가가 주요 성장 동인이다.',
+   src:'Fortune Business Insights',date:'2026.03.18',url:'https://www.fortunebusinessinsights.com/ko/kitchenware-market-112722',
+   imp:'important',tags:['주방용품','시장성장','CAGR','스마트주방','홈쿡'],kp:'주방용품 시장 CAGR 7.02% 성장'},
+  {id:23,cat:'home-culture',cn:'가정문화용품',title:'2026년 주방용품 5대 트렌드: 스마트·친환경·건강·미니멀·프리미엄',
+   smry:'2026년 주방 시장을 관통하는 5가지 핵심 트렌드로 스마트 연결성, 친환경 소재, 건강 기능 강화, 미니멀 디자인, 프리미엄화가 선정됐다. 에어프라이어·멀티쿠커 등 스마트 조리기기에 대한 소비자 관심이 급증하고 있다.',
+   src:'스토리도리',date:'2026.03.17',url:'https://storydori.com/2026-kitchen-trends-guide/',
+   imp:'hot',tags:['주방트렌드','스마트주방','친환경','에어프라이어','프리미엄'],kp:'스마트·친환경 주방용품 5대 트렌드'},
+  {id:24,cat:'home-culture',cn:'가정문화용품',title:'마진 막히자 역할 바꿨다…유통은 만들고 제조는 파는 시대',
+   smry:'고물가·고금리 장기화로 원가 부담이 커지면서 유통업계가 구조 전환의 기로에 섰다. 가정문화용품 분야에서도 대형 유통사가 PB 상품 개발을 강화하고 제조사는 자체 온라인 채널로 직접 판매를 확대하는 구조 변화가 진행 중이다.',
+   src:'뉴데일리',date:'2026.03.16',url:'https://biz.newdaily.co.kr/site/data/html/2026/01/23/2026012300094.html',
+   imp:'important',tags:['유통구조','PB상품','직거래','온라인','고물가'],kp:'유통·제조 역할 교체 트렌드'},
+  {id:25,cat:'home-culture',cn:'가정문화용품',title:'고환율·소비침체 속 유통업계, 외형보다 수익성 중심 재편',
+   smry:'유통업계는 고환율과 소비심리 위축 속에서 생존 전략의 전환점을 맞고 있다. 가정문화용품 업계도 외형 확장 대신 수익성 높은 프리미엄 제품군 강화와 비용 효율화에 집중하는 전략으로 전환하고 있다.',
+   src:'여성경제',date:'2026.03.14',url:'https://www.womaneconomy.co.kr/news/articleView.html?idxno=247396',
+   imp:'normal',tags:['고환율','소비침체','유통전략','수익성','프리미엄'],kp:'외형 확장→수익성 중심 전략 전환'}
+];
+
+/* ============================================================
+   메타 데이터
+   ============================================================ */
+const CAT_META = {
+  all:           {name:'전체',         color:'#3182F6', ico:'sico-all', bdg:'ball'},
+  processed:     {name:'가공식품',     color:'#FF6B35', ico:'sico-pro', bdg:'bp'},
+  preference:    {name:'기호식품',     color:'#9B59B6', ico:'sico-pre', bdg:'bpr'},
+  cold:          {name:'저온식품',     color:'#2980B9', ico:'sico-col', bdg:'bc'},
+  household:     {name:'생활용품',     color:'#27AE60', ico:'sico-hou', bdg:'bh'},
+  'home-culture':{name:'가정문화용품', color:'#F39C12', ico:'sico-hoc', bdg:'bhc'}
+};
+const CAT_CLS = {
+  processed:'c-pro', preference:'c-pre', cold:'c-col',
+  household:'c-hou', 'home-culture':'c-hoc'
+};
+const CAT_EMOJI = {
+  all:'📋', processed:'📦', preference:'☕', cold:'❄️', household:'🛒', 'home-culture':'🏠'
+};
+const IMP_META = {
+  hot:       {label:'🔥 HOT',  cls:'ihot'},
+  important: {label:'⭐ 주요', cls:'iimp'},
+  normal:    {label:'📰 일반', cls:'inrm'}
+};
+
+/* 상태 */
+const S = {cat:'all', filter:'', sort:'latest', query:''};
+
+/* ============================================================
+   초기화
+   ============================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  setDate();
+  buildTrend();
+  bindStats();
+  bindCatTabs();
+  bindSort();
+  bindBottomNav();
+  bindSearch();
+  bindSheet();
+  setStickyTop();
+  render();
+});
+
+function setDate() {
+  const d = new Date(2026, 2, 20);
+  const dy = ['일','월','화','수','목','금','토'];
+  document.getElementById('pageDate').textContent =
+    d.getFullYear() + '년 ' + pad(d.getMonth()+1) + '월 ' + pad(d.getDate()) + '일 (' + dy[d.getDay()] + ')';
+}
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function setStickyTop() {
+  const h = document.querySelector('.top-header').getBoundingClientRect().height;
+  document.getElementById('catTabsWrap').style.top = h + 'px';
+}
+
+/* ── 트렌드 배너 ── */
+function buildTrend() {
+  const hot = NEWS.filter(n => n.imp === 'hot');
+  const items = [...hot, ...hot];
+  document.getElementById('trendItems').innerHTML = items.map(n => {
+    const m = CAT_META[n.cat];
+    return '<span class="trend-item" onclick="openSheet(' + n.id + ')">' +
+      '<span class="trend-dot" style="background:' + m.color + '"></span>' +
+      '<span class="trend-cat" style="background:' + m.color + '22;color:' + m.color + '">' + CAT_EMOJI[n.cat] + ' ' + m.name + '</span>' +
+      '<span class="trend-txt">' + trunc(n.title, 28) + '</span>' +
+      '</span><span class="trend-sep">|</span>';
+  }).join('');
+}
+
+/* ── 통계 카드 ── */
+function bindStats() {
+  document.querySelectorAll('.stat-card[data-cs]').forEach(c => {
+    c.addEventListener('click', () => {
+      S.filter = ''; S.cat = c.dataset.cs; S.query = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchClear').style.display = 'none';
+      syncCatTab(S.cat); syncStat(S.cat); syncBnav('all'); render();
+    });
+  });
+}
+function syncStat(cat) {
+  document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('act'));
+  const t = document.querySelector('.stat-card[data-cs="' + cat + '"]');
+  if (t) t.classList.add('act');
+}
+
+/* ── 카테고리 탭 ── */
+function bindCatTabs() {
+  document.querySelectorAll('.cat-tab[data-tab]').forEach(b => {
+    b.addEventListener('click', () => {
+      S.filter = ''; S.cat = b.dataset.tab;
+      syncCatTab(S.cat); syncStat(S.cat); render();
+    });
+  });
+}
+function syncCatTab(cat) {
+  document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('act'));
+  const t = document.querySelector('.cat-tab[data-tab="' + cat + '"]');
+  if (t) { t.classList.add('act'); t.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'}); }
+}
+
+/* ── 정렬 ── */
+function bindSort() {
+  document.querySelectorAll('.sort-btn[data-sort]').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.sort-btn').forEach(x => x.classList.remove('act'));
+      b.classList.add('act'); S.sort = b.dataset.sort; render();
+    });
+  });
+}
+
+/* ── 하단 탭바 ── */
+function bindBottomNav() {
+  document.querySelectorAll('.bnbtn[data-nav]').forEach(b => {
+    b.addEventListener('click', () => {
+      const nav = b.dataset.nav;
+      syncBnav(nav);
+      if (nav === 'search') {
+        S.filter = ''; S.cat = 'all'; S.query = '';
+        syncCatTab('all'); syncStat('all'); render();
+        setTimeout(() => {
+          document.getElementById('searchInput').focus();
+          window.scrollTo({top:0, behavior:'smooth'});
+        }, 80);
+        return;
+      }
+      S.filter = nav === 'all' ? '' : nav;
+      S.cat = 'all'; S.query = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchClear').style.display = 'none';
+      syncCatTab('all'); syncStat('all'); render();
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+}
+function syncBnav(nav) {
+  document.querySelectorAll('.bnbtn').forEach(b => b.classList.remove('act'));
+  const t = document.querySelector('.bnbtn[data-nav="' + nav + '"]');
+  if (t) t.classList.add('act');
+}
+
+/* ── 검색 ── */
+function bindSearch() {
+  const inp  = document.getElementById('searchInput');
+  const clr  = document.getElementById('searchClear');
+  const rbtn = document.getElementById('refreshBtn');
+
+  inp.addEventListener('input', debounce(function(e) {
+    S.query = e.target.value.trim();
+    clr.style.display = S.query ? 'block' : 'none';
+    S.filter = ''; syncBnav(S.query ? 'search' : 'all'); render();
+  }, 280));
+
+  clr.addEventListener('click', () => {
+    inp.value = ''; S.query = ''; clr.style.display = 'none';
+    syncBnav('all'); render(); inp.focus();
+  });
+
+  rbtn.addEventListener('click', () => {
+    rbtn.classList.add('spinning');
+    setTimeout(() => {
+      rbtn.classList.remove('spinning');
+      document.getElementById('lastUpdate').textContent = new Date().toTimeString().slice(0,5);
+      render(); toast('✅ 업데이트 완료', 'ok');
+    }, 900);
+  });
+}
+
+/* ── 렌더링 ── */
+function render() {
+  let list = NEWS.slice();
+
+  if (S.cat !== 'all')         list = list.filter(n => n.cat === S.cat);
+  if (S.filter === 'today')    list = list.filter(n => n.date === '2026.03.20');
+  else if (S.filter === 'week') list = list.filter(n => n.date >= '2026.03.14');
+  else if (S.filter === 'important') list = list.filter(n => n.imp === 'hot');
+
+  if (S.query) {
+    var q = S.query.toLowerCase();
+    list = list.filter(n =>
+      n.title.toLowerCase().indexOf(q) >= 0 ||
+      n.smry.toLowerCase().indexOf(q) >= 0 ||
+      n.tags.some(function(t){ return t.toLowerCase().indexOf(q) >= 0; }) ||
+      n.cn.toLowerCase().indexOf(q) >= 0 ||
+      n.src.toLowerCase().indexOf(q) >= 0
+    );
+  }
+
+  if (S.sort === 'latest') {
+    list.sort(function(a,b){ return b.date.localeCompare(a.date); });
+  } else if (S.sort === 'importance') {
+    var o1 = {hot:0, important:1, normal:2};
+    list.sort(function(a,b){ return o1[a.imp] - o1[b.imp]; });
+  } else if (S.sort === 'category') {
+    var o2 = {processed:0, preference:1, cold:2, household:3, 'home-culture':4};
+    list.sort(function(a,b){ return o2[a.cat] - o2[b.cat]; });
+  }
+
+  document.getElementById('resultCount').textContent = list.length + '건';
+  document.getElementById('totalCount').textContent  = list.length;
+
+  var main = document.getElementById('newsMain');
+  if (!list.length) {
+    main.innerHTML = '<div class="no-res">' +
+      '<div class="big-ico">🔍</div>' +
+      '<h3>뉴스를 찾을 수 없습니다</h3>' +
+      '<p>' + (S.query ? '"' + esc(S.query) + '"에 대한 결과가 없습니다.' : '표시할 뉴스가 없습니다.') + '</p>' +
+      '</div>';
+    return;
+  }
+  main.innerHTML = list.map(function(n, i){ return card(n, i); }).join('');
+}
+
+function card(n, i) {
+  var m  = CAT_META[n.cat];
+  var im = IMP_META[n.imp];
+  var tt = S.query ? hl(n.title, S.query) : esc(n.title);
+  var sm = S.query ? hl(n.smry, S.query)  : esc(n.smry);
+  return '<div class="ncard ' + (CAT_CLS[n.cat]||'') + '" onclick="openSheet(' + n.id + ')" style="animation-delay:' + (i * 0.04) + 's">' +
+    '<div class="nico ' + m.ico + '" style="font-size:18px">' + CAT_EMOJI[n.cat] + '</div>' +
+    '<div class="nbody">' +
+      '<div class="ntop">' +
+        '<span class="nbadge ' + m.bdg + '">' + m.name + '</span>' +
+        '<span class="nimp ' + im.cls + '">' + im.label + '</span>' +
+      '</div>' +
+      '<div class="ntitle">' + tt + '</div>' +
+      '<div class="nsmry">' + sm + '</div>' +
+      (n.kp ? '<div class="nkp" style="color:' + m.color + ';border-color:' + m.color + '44;background:' + m.color + '0d">⚡ ' + esc(n.kp) + '</div>' : '') +
+      '<div class="nfoot">' +
+        '<span class="ndate">🕐 ' + n.date + '</span>' +
+        '<span class="nsrc">' + esc(n.src) + '</span>' +
+      '</div>' +
+    '</div>' +
+    '<span class="narr">›</span>' +
+  '</div>';
+}
+
+/* ── 바텀시트 ── */
+function bindSheet() {
+  document.getElementById('sbkdrop').addEventListener('click', closeSheet);
+  document.getElementById('shCls').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSheet(); });
+  var sy = 0;
+  var bs = document.getElementById('bsheet');
+  bs.addEventListener('touchstart', function(e){ sy = e.touches[0].clientY; }, {passive:true});
+  bs.addEventListener('touchend', function(e){
+    if (e.changedTouches[0].clientY - sy > 80 && bs.scrollTop <= 0) closeSheet();
+  }, {passive:true});
+}
+
+function openSheet(id) {
+  var n = null;
+  for (var i = 0; i < NEWS.length; i++) { if (NEWS[i].id === id) { n = NEWS[i]; break; } }
+  if (!n) return;
+
+  var m  = CAT_META[n.cat];
+  var im = IMP_META[n.imp];
+
+  var bdg = document.getElementById('shBdg');
+  bdg.textContent = CAT_EMOJI[n.cat] + ' ' + m.name;
+  bdg.className = 'shbdg ' + m.bdg;
+
+  document.getElementById('shTitle').textContent = n.title;
+  document.getElementById('shDate').textContent  = '📅 ' + n.date;
+
+  var ss = document.getElementById('shSrc');
+  ss.textContent = '📰 ' + n.src;
+
+  var si = document.getElementById('shImp');
+  si.textContent = im.label;
+  si.className = 'shimp ' + im.cls;
+
+  var kp = document.getElementById('shKp');
+  kp.style.borderColor = m.color;
+  kp.innerHTML = '<div class="kplbl" style="color:' + m.color + '">⚡ 핵심 포인트</div>' +
+                 '<div class="kptxt">' + esc(n.kp) + '</div>';
+
+  document.getElementById('shSmry').textContent = n.smry;
+  document.getElementById('shTags').innerHTML = n.tags.map(function(t){
+    return '<span class="shtag" onclick="searchTag(\'' + esc(t) + '\')">#' + esc(t) + '</span>';
+  }).join('');
+  document.getElementById('shLink').href = n.url;
+
+  document.getElementById('sbkdrop').classList.add('open');
+  document.getElementById('bsheet').classList.add('open');
+  document.getElementById('bsheet').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeSheet() {
+  document.getElementById('sbkdrop').classList.remove('open');
+  document.getElementById('bsheet').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function searchTag(tag) {
+  closeSheet();
+  var inp = document.getElementById('searchInput');
+  inp.value = tag; S.query = tag;
+  document.getElementById('searchClear').style.display = 'block';
+  S.filter = ''; S.cat = 'all';
+  syncCatTab('all'); syncStat('all'); syncBnav('search');
+  render(); window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ── 유틸 ── */
+function trunc(s, n) { return s.length > n ? s.slice(0, n) + '…' : s; }
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function hl(text, q) {
+  var e = esc(text);
+  try {
+    return e.replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','gi'),'<mark class="hl">$1</mark>');
+  } catch(err) { return e; }
+}
+function debounce(fn, ms) {
+  var t;
+  return function() {
+    var args = arguments, ctx = this;
+    clearTimeout(t);
+    t = setTimeout(function(){ fn.apply(ctx, args); }, ms);
+  };
+}
+function toast(msg, cls) {
+  var el = document.createElement('div');
+  el.className = 'toast' + (cls ? ' ' + cls : '');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(function(){
+    el.style.animation = 'tout .25s var(--ease) forwards';
+    setTimeout(function(){ el.remove(); }, 260);
+  }, 2500);
+}
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
